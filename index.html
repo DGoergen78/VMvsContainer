@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Übung: VM vs. Container</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0e1117;
+  --bg2: #161b27;
+  --bg3: #1d2333;
+  --border: rgba(255,255,255,0.07);
+  --text: #dfe3ec;
+  --muted: #5a6478;
+  --vm: #60a5fa;
+  --vm-dim: rgba(96,165,250,0.12);
+  --ct: #34d399;
+  --ct-dim: rgba(52,211,153,0.12);
+  --green: #4ade80;
+  --red: #f87171;
+  --warn: #fbbf24;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* HEADER */
+header {
+  padding: 40px 32px 28px;
+  max-width: 1000px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.eyebrow { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+h1 { font-family: var(--sans); font-weight: 800; font-size: clamp(1.6rem,4vw,2.4rem); line-height: 1.1; margin-bottom: 8px; }
+h1 span.vm { color: var(--vm); }
+h1 span.ct { color: var(--ct); }
+.intro { color: var(--muted); font-size: 12px; max-width: 520px; }
+
+/* SCOREBAR */
+.scorebar {
+  max-width: 1000px; margin: 0 auto;
+  padding: 16px 32px;
+  display: flex; align-items: center; gap: 20px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.score-pill {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 5px 16px; font-size: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.score-num { font-family: var(--sans); font-weight: 700; font-size: 16px; }
+.vm-score { color: var(--vm); }
+.ct-score { color: var(--ct); }
+.progress-bar { flex: 1; min-width: 120px; height: 4px; background: var(--bg3); border-radius: 2px; }
+.progress-fill { height: 100%; border-radius: 2px; background: var(--warn); transition: width .4s ease; }
+#btn-check {
+  background: var(--warn); color: #0e1117;
+  border: none; border-radius: 8px;
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  padding: 8px 20px; cursor: pointer;
+  transition: opacity .2s, transform .1s;
+}
+#btn-check:hover { opacity: .9; transform: translateY(-1px); }
+#btn-check:disabled { opacity: .3; cursor: default; transform: none; }
+#btn-reset {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  border-radius: 8px; font-family: var(--mono); font-size: 12px;
+  padding: 8px 16px; cursor: pointer; transition: border-color .2s, color .2s;
+}
+#btn-reset:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+
+/* MAIN LAYOUT */
+main { max-width: 1000px; margin: 0 auto; padding: 28px 32px 60px; }
+
+/* CARDS POOL */
+.pool-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+#card-pool {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  min-height: 64px;
+  background: var(--bg2); border: 1px dashed rgba(255,255,255,.08);
+  border-radius: 12px; padding: 14px;
+  margin-bottom: 32px;
+  transition: background .2s;
+}
+#card-pool.drag-over { background: rgba(251,191,36,.05); border-color: rgba(251,191,36,.25); }
+
+/* DRAGGABLE CARD */
+.card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 12px; line-height: 1.5;
+  cursor: grab; user-select: none;
+  max-width: 260px;
+  transition: transform .15s, box-shadow .15s, border-color .2s, opacity .2s;
+  position: relative;
+}
+.card:hover { border-color: rgba(255,255,255,.16); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+.card.dragging { opacity: .4; cursor: grabbing; transform: scale(1.03); }
+.card.correct { border-color: var(--green); background: rgba(74,222,128,.08); cursor: default; }
+.card.wrong   { border-color: var(--red);   background: rgba(248,113,113,.08); animation: shake .35s; }
+.card.placed  { cursor: grab; }
+.card .card-tag {
+  font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 5px; font-weight: 500;
+}
+.tag-vm { color: var(--vm); }
+.tag-ct { color: var(--ct); }
+.card .check-icon {
+  position: absolute; top: 8px; right: 10px;
+  font-size: 14px; display: none;
+}
+.card.correct .check-icon { display: block; color: var(--green); }
+.card.wrong   .check-icon { display: block; color: var(--red); }
+
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 60%{transform:translateX(6px)} 80%{transform:translateX(-3px)}
+}
+
+/* TABLE */
+.cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.cmp-table th {
+  font-family: var(--sans); font-size: 13px; font-weight: 700;
+  padding: 12px 16px; text-align: left;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--bg); z-index: 10;
+}
+.th-merkmal { color: var(--muted); width: 130px; }
+.th-vm { color: var(--vm); }
+.th-ct { color: var(--ct); }
+
+.cmp-table tr.row-even td { background: var(--bg2); }
+.cmp-table td {
+  padding: 14px 16px; vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.td-merkmal {
+  font-size: 11px; font-weight: 500; color: var(--muted);
+  letter-spacing: .04em; line-height: 1.5;
+  vertical-align: middle;
+}
+
+/* DROP ZONE */
+.drop-zone {
+  min-height: 72px; border-radius: 8px;
+  border: 1px dashed rgba(255,255,255,.1);
+  padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  transition: background .2s, border-color .2s;
+  position: relative;
+}
+.drop-zone.drag-over {
+  background: rgba(251,191,36,.06);
+  border-color: rgba(251,191,36,.35);
+}
+.drop-zone.correct-zone { border-color: rgba(74,222,128,.2); border-style: solid; }
+.drop-zone.wrong-zone   { border-color: rgba(248,113,113,.2); border-style: solid; }
+.drop-placeholder {
+  font-size: 10px; color: rgba(255,255,255,.12);
+  letter-spacing: .08em; text-transform: uppercase;
+  margin: auto; text-align: center; padding: 8px;
+  pointer-events: none;
+}
+
+/* FEEDBACK BANNER */
+#feedback {
+  display: none;
+  max-width: 1000px; margin: 0 auto 0;
+  padding: 0 32px 24px;
+}
+.feedback-inner {
+  border-radius: 12px; padding: 20px 24px;
+  display: flex; align-items: center; gap: 16px;
+}
+.feedback-inner.all-correct {
+  background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.25);
+}
+.feedback-inner.has-errors {
+  background: rgba(248,113,113,.06); border: 1px solid rgba(248,113,113,.2);
+}
+.feedback-icon { font-size: 28px; }
+.feedback-text { font-size: 13px; }
+.feedback-text strong { display: block; font-family: var(--sans); font-size: 16px; margin-bottom: 4px; }
+
+/* MODE TOGGLE */
+.mode-row {
+  max-width: 1000px; margin: 0 auto;
+  padding: 0 32px 20px;
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.mode-btn {
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--muted); border-radius: 20px;
+  font-family: var(--mono); font-size: 11px;
+  padding: 5px 14px; cursor: pointer;
+  transition: all .2s;
+}
+.mode-btn.active { background: var(--bg3); border-color: rgba(255,255,255,.18); color: var(--text); }
+.mode-label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* RESULT OVERLAY */
+#result-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.7);
+  align-items: center; justify-content: center;
+}
+#result-overlay.show { display: flex; }
+.result-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 40px 44px; text-align: center;
+  max-width: 420px; width: 90%;
+  animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+.result-emoji { font-size: 52px; margin-bottom: 16px; }
+.result-title { font-family: var(--sans); font-weight: 800; font-size: 26px; margin-bottom: 8px; }
+.result-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+.result-score { font-family: var(--sans); font-weight: 700; font-size: 36px; margin-bottom: 20px; }
+.result-btns { display: flex; gap: 10px; justify-content: center; }
+.rbtn {
+  border-radius: 10px; padding: 10px 22px;
+  font-family: var(--mono); font-size: 13px; cursor: pointer;
+  transition: opacity .2s;
+}
+.rbtn:hover { opacity: .85; }
+.rbtn-primary { background: var(--warn); color: #0e1117; border: none; }
+.rbtn-secondary { background: none; border: 1px solid var(--border); color: var(--muted); }
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Interaktive Übung · VM vs. Container</p>
+  <h1>Ordne die Aussagen zu:<br><span class="vm">VM</span> oder <span class="ct">Container</span>?</h1>
+  <p class="intro">Ziehe jede Aussage in die richtige Spalte. Wenn alle Karten platziert sind, klicke „Auswerten".</p>
+</header>
+
+
+
+<div class="scorebar">
+  <div class="score-pill"><span>Platziert:</span><span class="score-num" id="placed-count">0</span><span>/ 12</span></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+  <button id="btn-check" onclick="checkAll()" disabled>Auswerten</button>
+  <button id="btn-reset" onclick="resetAll()">↺ Neu starten</button>
+</div>
+
+<main>
+  <p class="pool-label">Aussagen zum Ziehen</p>
+  <div id="card-pool"></div>
+
+  <table class="cmp-table">
+    <thead>
+      <tr>
+        <th class="th-merkmal">Merkmal</th>
+        <th class="th-vm">Virtuelle Maschine</th>
+        <th class="th-ct">Container</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+</main>
+
+<div id="feedback"></div>
+
+<div id="result-overlay">
+  <div class="result-box">
+    <div class="result-emoji" id="res-emoji">🎉</div>
+    <div class="result-title" id="res-title">Perfekt!</div>
+    <div class="result-sub" id="res-sub">Alle Aussagen richtig zugeordnet.</div>
+    <div class="result-score" id="res-score"></div>
+    <div class="result-btns">
+      <button class="rbtn rbtn-primary" onclick="resetAll()">Nochmal</button>
+      <button class="rbtn rbtn-secondary" onclick="closeOverlay()">Ergebnis ansehen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROWS = [
+  {
+    merkmal: 'Virtualisierungs-\nEbene',
+    vm: { text: 'Teilt die physische Hardware in mehrere unabhängige Einheiten auf. Jede verhält sich wie ein eigener Rechner.' },
+    ct: { text: 'Trennt Anwendungen voneinander, ohne eigene Hardware zu simulieren. Alles läuft auf demselben Betriebssystem.' },
+  },
+  {
+    merkmal: 'Betriebssystem /\nKernel',
+    vm: { text: 'Jede Instanz hat ihr eigenes Betriebssystem. So kann z. B. Windows auf einem Linux-Rechner laufen.' },
+    ct: { text: 'Alle Instanzen teilen sich das Betriebssystem des Host-Rechners. Ein anderes OS ist nicht möglich.' },
+  },
+  {
+    merkmal: 'Overhead &\nRessourcen',
+    vm: { text: 'Benötigt viel Speicher und Arbeitsspeicher, da jede Instanz ein vollständiges Betriebssystem mitbringt.' },
+    ct: { text: 'Sehr schlank: Enthält nur die Anwendung und das Nötigste. Viel weniger Speicher und RAM-Bedarf.' },
+  },
+  {
+    merkmal: 'Isolation &\nSicherheit',
+    vm: { text: 'Sehr starke Trennung: Jede Instanz ist komplett abgeschirmt. Was in einer passiert, betrifft die anderen nicht.' },
+    ct: { text: 'Gute Trennung über Betriebssystem-Mechanismen, aber alle Instanzen teilen sich denselben Kernel.' },
+  },
+  {
+    merkmal: 'Startzeit',
+    vm: { text: 'Startet langsamer, weil ein vollständiges Betriebssystem hochgefahren werden muss. Ähnlich wie ein echter PC.' },
+    ct: { text: 'Startet sehr schnell, weil kein Betriebssystem hochgefahren wird. Nur die Anwendung wird gestartet.' },
+  },
+  {
+    merkmal: 'Persistenz &\nState',
+    vm: { text: 'Änderungen bleiben erhalten. Verhält sich wie ein normaler Rechner, auf dem man arbeitet und speichert.' },
+    ct: { text: 'Änderungen gehen beim Beenden verloren. Wer Daten dauerhaft braucht, muss sie extern speichern.' },
+  },
+];
+
+let mode = 'plain';
+let dragCard = null;
+let dragOrigin = null; // 'pool' | drop-zone id
+
+// Build card id -> correct zone mapping
+const cards = [];
+ROWS.forEach((row, ri) => {
+  cards.push({ id: `vm-${ri}`, text: row.vm.text, correct: `drop-vm-${ri}` });
+  cards.push({ id: `ct-${ri}`, text: row.ct.text, correct: `drop-ct-${ri}` });
+});
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildCard(card) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.id = card.id;
+  el.draggable = true;
+  el.innerHTML = `
+    <div class="card-text">${card.text}</div>
+    <span class="check-icon"></span>
+  `;
+  el.addEventListener('dragstart', onDragStart);
+  el.addEventListener('dragend',   onDragEnd);
+  // Touch support
+  el.addEventListener('touchstart', onTouchStart, {passive:true});
+  el.addEventListener('touchmove',  onTouchMove,  {passive:false});
+  el.addEventListener('touchend',   onTouchEnd);
+  return el;
+}
+
+function buildTable() {
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  ROWS.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    if (ri % 2 === 0) tr.className = 'row-even';
+    tr.innerHTML = `
+      <td class="td-merkmal">${row.merkmal.replace('\n','<br>')}</td>
+      <td><div class="drop-zone" id="drop-vm-${ri}" data-accepts="vm-${ri}">
+        <span class="drop-placeholder">hier ablegen</span>
+      </div></td>
+      <td><div class="drop-zone" id="drop-ct-${ri}" data-accepts="ct-${ri}">
+        <span class="drop-placeholder">hier ablegen</span>
+      </div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  // Drop zone events
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover',  onZoneDragOver);
+    zone.addEventListener('dragleave', onZoneDragLeave);
+    zone.addEventListener('drop',      onZoneDrop);
+  });
+}
+
+function buildPool() {
+  const pool = document.getElementById('card-pool');
+  pool.innerHTML = '';
+  const shuffled = shuffle([...cards]);
+  shuffled.forEach(c => pool.appendChild(buildCard(c)));
+  pool.addEventListener('dragover',  e => { e.preventDefault(); pool.classList.add('drag-over'); });
+  pool.addEventListener('dragleave', () => pool.classList.remove('drag-over'));
+  pool.addEventListener('drop', e => {
+    e.preventDefault();
+    pool.classList.remove('drag-over');
+    if (dragCard) pool.appendChild(dragCard);
+    updateProgress();
+  });
+}
+
+// ── DRAG ──
+function onDragStart(e) {
+  dragCard = e.currentTarget;
+  dragOrigin = dragCard.closest('.drop-zone')?.id || 'pool';
+  dragCard.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+function onDragEnd() {
+  if (dragCard) dragCard.classList.remove('dragging');
+  document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+  document.getElementById('card-pool').classList.remove('drag-over');
+  stopAutoScroll();
+  dragCard = null;
+  updateProgress();
+}
+function onZoneDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+  startAutoScroll(e.clientY);
+}
+function onZoneDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+function onZoneDrop(e) {
+  e.preventDefault();
+  const zone = e.currentTarget;
+  zone.classList.remove('drag-over');
+  if (!dragCard) return;
+  // If zone already has a card, send it back to pool
+  const existing = zone.querySelector('.card');
+  if (existing && existing !== dragCard) {
+    document.getElementById('card-pool').appendChild(existing);
+    existing.classList.remove('correct','wrong');
+    existing.querySelector('.check-icon').textContent = '';
+  }
+  zone.appendChild(dragCard);
+  resetCardState(dragCard);
+  updateProgress();
+}
+
+function resetCardState(card) {
+  card.classList.remove('correct','wrong');
+  const icon = card.querySelector('.check-icon');
+  if (icon) icon.textContent = '';
+}
+
+// ── AUTO-SCROLL during drag ──
+let scrollInterval = null;
+const SCROLL_ZONE = 120; // px from edge to trigger scroll
+const SCROLL_SPEED = 12;
+
+function startAutoScroll(clientY) {
+  stopAutoScroll();
+  scrollInterval = setInterval(() => {
+    const vh = window.innerHeight;
+    if (clientY < SCROLL_ZONE) {
+      window.scrollBy(0, -SCROLL_SPEED);
+    } else if (clientY > vh - SCROLL_ZONE) {
+      window.scrollBy(0, SCROLL_SPEED);
+    }
+  }, 16);
+}
+function stopAutoScroll() {
+  if (scrollInterval) { clearInterval(scrollInterval); scrollInterval = null; }
+}
+
+
+let touchClone = null, touchOffX = 0, touchOffY = 0;
+function onTouchStart(e) {
+  const card = e.currentTarget;
+  const t = e.touches[0];
+  const r = card.getBoundingClientRect();
+  touchOffX = t.clientX - r.left;
+  touchOffY = t.clientY - r.top;
+  dragCard = card;
+  touchClone = card.cloneNode(true);
+  touchClone.style.cssText = `position:fixed;pointer-events:none;z-index:999;width:${r.width}px;opacity:.85;`;
+  document.body.appendChild(touchClone);
+  card.classList.add('dragging');
+}
+function onTouchMove(e) {
+  e.preventDefault();
+  const t = e.touches[0];
+  touchClone.style.left = (t.clientX - touchOffX) + 'px';
+  touchClone.style.top  = (t.clientY - touchOffY) + 'px';
+  startAutoScroll(t.clientY);
+  // highlight drop zone under finger
+  document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const zone = el?.closest('.drop-zone');
+  if (zone) zone.classList.add('drag-over');
+}
+function onTouchEnd(e) {
+  touchClone?.remove(); touchClone = null;
+  stopAutoScroll();
+  if (!dragCard) return;
+  dragCard.classList.remove('dragging');
+  const t = e.changedTouches[0];
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const zone = el?.closest('.drop-zone');
+  document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+  if (zone) {
+    const existing = zone.querySelector('.card');
+    if (existing && existing !== dragCard) {
+      document.getElementById('card-pool').appendChild(existing);
+      resetCardState(existing);
+    }
+    zone.appendChild(dragCard);
+    resetCardState(dragCard);
+  } else {
+    document.getElementById('card-pool').appendChild(dragCard);
+    resetCardState(dragCard);
+  }
+  dragCard = null;
+  updateProgress();
+}
+
+// ── PROGRESS ──
+function updateProgress() {
+  const total = cards.length;
+  const placed = document.querySelectorAll('.drop-zone .card').length;
+  document.getElementById('placed-count').textContent = placed;
+  document.getElementById('progress').style.width = (placed / total * 100) + '%';
+  document.getElementById('btn-check').disabled = placed < total;
+}
+
+// ── CHECK ──
+function checkAll() {
+  let correct = 0;
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    const card = zone.querySelector('.card');
+    if (!card) return;
+    const isCorrect = card.id === zone.dataset.accepts;
+    card.classList.remove('correct','wrong');
+    const icon = card.querySelector('.check-icon');
+    if (isCorrect) {
+      card.classList.add('correct');
+      icon.textContent = '✓';
+      zone.classList.add('correct-zone');
+      zone.classList.remove('wrong-zone');
+      correct++;
+    } else {
+      card.classList.add('wrong');
+      icon.textContent = '✗';
+      zone.classList.add('wrong-zone');
+      zone.classList.remove('correct-zone');
+    }
+  });
+  const total = cards.length;
+  showResult(correct, total);
+}
+
+function showResult(correct, total) {
+  const pct = Math.round(correct / total * 100);
+  const overlay = document.getElementById('result-overlay');
+  document.getElementById('res-score').textContent = `${correct} / ${total}`;
+  if (pct === 100) {
+    document.getElementById('res-emoji').textContent = '🎉';
+    document.getElementById('res-title').textContent = 'Perfekt!';
+    document.getElementById('res-title').style.color = 'var(--green)';
+    document.getElementById('res-sub').textContent = 'Alle Aussagen richtig zugeordnet. Ausgezeichnet!';
+  } else if (pct >= 67) {
+    document.getElementById('res-emoji').textContent = '👍';
+    document.getElementById('res-title').textContent = 'Gut gemacht!';
+    document.getElementById('res-title').style.color = 'var(--warn)';
+    document.getElementById('res-sub').textContent = 'Fast alles richtig. Schau dir die rot markierten Karten nochmal an.';
+  } else {
+    document.getElementById('res-emoji').textContent = '🔄';
+    document.getElementById('res-title').textContent = 'Nochmal versuchen!';
+    document.getElementById('res-title').style.color = 'var(--red)';
+    document.getElementById('res-sub').textContent = 'Einige Zuordnungen waren nicht korrekt. Falsche Karten sind rot markiert.';
+  }
+  overlay.classList.add('show');
+}
+
+function closeOverlay() {
+  document.getElementById('result-overlay').classList.remove('show');
+}
+
+// ── RESET ──
+function resetAll() {
+  closeOverlay();
+  buildTable();
+  buildPool();
+  updateProgress();
+  document.getElementById('feedback').style.display = 'none';
+}
+
+
+
+// ── INIT ──
+buildTable();
+buildPool();
+updateProgress();
+
+// Trigger auto-scroll even when dragging over non-drop-zone areas
+document.addEventListener('dragover', e => {
+  if (dragCard) startAutoScroll(e.clientY);
+});
+document.addEventListener('dragend', stopAutoScroll);
+</script>
+</body>
+</html>
