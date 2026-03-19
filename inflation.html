@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inflation im Alltag – Unterrichtsstunde</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f7f4; color: #1a1a1a; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px; }
+h1 { font-size: 22px; font-weight: 700; margin-bottom: 3px; }
+.sub { font-size: 13px; color: #666; margin-bottom: 18px; }
+
+/* MODE TOGGLE */
+.mode-bar { display: flex; gap: 0; background: #e8e6e0; border-radius: 10px; padding: 3px; margin-bottom: 20px; max-width: 460px; }
+.mode-btn { flex: 1; padding: 9px 12px; font-size: 13px; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; background: transparent; color: #666; transition: all 0.18s; }
+.mode-btn.on { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+/* TABS */
+.tabs { display: flex; border-bottom: 1px solid #ddd; margin-bottom: 18px; }
+.tab { padding: 9px 16px; font-size: 13px; cursor: pointer; color: #666; border-bottom: 2.5px solid transparent; margin-bottom: -1px; font-weight: 500; }
+.tab.on { color: #185FA5; border-bottom-color: #378ADD; }
+
+/* PRODUCT BUTTONS */
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.pbtn { padding: 8px 16px; font-size: 13px; font-weight: 500; border: 1.5px solid #ccc; border-radius: 20px; cursor: pointer; background: #fff; color: #555; transition: all 0.15s; }
+.pbtn.on { border-color: #2176bc; color: #0d4f8a; background: #dff0fb; }
+.pbtn:hover:not(.on) { background: #f0f0f0; }
+
+/* CARDS */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.card { background: #efefeb; border-radius: 8px; padding: 13px 15px; }
+.clabel { font-size: 11px; color: #666; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+.cval { font-size: 19px; font-weight: 600; color: #111; }
+.csub { font-size: 11px; color: #888; margin-top: 3px; }
+
+/* CHART */
+.chart-box { position: relative; width: 100%; height: 320px; background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+
+/* STORY */
+.story { background: #fff; border-left: 3px solid #378ADD; border-radius: 0 8px 8px 0; padding: 13px 15px; margin-bottom: 12px; border: 1px solid #e8e8e8; border-left: 3px solid #378ADD; }
+.stitle { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.stxt { font-size: 13px; color: #555; line-height: 1.6; }
+
+/* RATE MODE */
+.rate-header { background: #fff3cd; border: 1px solid #ffc107; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; }
+.rate-header h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: #7d5a00; }
+.rate-header p { font-size: 13px; color: #856404; line-height: 1.5; }
+.guess-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.guess-btn { padding: 14px 10px; font-size: 14px; font-weight: 600; border: 2px solid #ddd; border-radius: 12px; cursor: pointer; background: #fff; color: #333; transition: all 0.15s; text-align: center; }
+.guess-btn:hover { background: #f0f0f0; border-color: #aaa; transform: translateY(-1px); }
+.guess-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+.guess-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+.guess-btn.reveal { background: #d4edda; border-color: #28a745; color: #155724; }
+.reveal-banner { background: #d4edda; border: 1px solid #28a745; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; display: none; }
+.reveal-banner h3 { font-size: 16px; font-weight: 700; color: #155724; margin-bottom: 4px; }
+.reveal-banner p { font-size: 13px; color: #155724; }
+.masked-label { color: #aaa; font-style: italic; }
+
+/* REVEAL BUTTON */
+.reveal-btn { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; background: #185FA5; color: #fff; border: none; border-radius: 10px; cursor: pointer; margin-bottom: 16px; transition: background 0.15s; letter-spacing: 0.3px; }
+.reveal-btn:hover { background: #0d4f8a; }
+.reveal-btn.done { background: #28a745; }
+
+/* CALC */
+.calc-box { background: #efefeb; border-radius: 10px; padding: 18px; }
+.calc-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+.calc-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.result-box { margin-top: 12px; padding: 12px 14px; background: #fff; border-radius: 8px; border: 1px solid #e0e0e0; font-size: 13px; color: #555; line-height: 1.6; }
+select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 7px; background: #fff; color: #111; width: 100%; max-width: 280px; display: block; margin-top: 6px; font-size: 13px; }
+.slider-label { font-size: 12px; color: #666; margin: 12px 0 5px; }
+
+/* QUIZ */
+.qbox { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+.qtitle { font-size: 14px; font-weight: 600; margin-bottom: 11px; color: #111; }
+.qopts { display: flex; flex-wrap: wrap; gap: 7px; }
+.qbtn { padding: 8px 14px; font-size: 13px; border: 1px solid #ccc; border-radius: 7px; cursor: pointer; background: #f5f5f2; color: #111; }
+.qbtn:hover { background: #e8e8e4; }
+.qbtn.ok { background: #e8f5d4; border-color: #5a9020; color: #3a6010; font-weight: 600; }
+.qbtn.no { background: #fde8e8; border-color: #d03030; color: #902020; }
+.qfb { margin-top: 10px; font-size: 13px; color: #555; display: none; line-height: 1.6; padding: 10px 12px; background: #f8f7f4; border-radius: 6px; border-left: 3px solid #5a9020; }
+.qprogress { font-size: 11px; color: #888; margin-bottom: 7px; }
+#nb { display: none; margin-top: 12px; padding: 8px 18px; font-size: 13px; border: 1px solid #ccc; border-radius: 8px; background: #f5f5f2; cursor: pointer; font-weight: 500; }
+#nb:hover { background: #e8e8e4; }
+#qs { display: none; margin-top: 14px; padding: 20px; background: #efefeb; border-radius: 10px; text-align: center; }
+.score-val { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+#rq-btn { padding: 8px 16px; font-size: 13px; border: 1px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
+
+/* NEXT PRODUCT NAV */
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.nav-btn { padding: 8px 16px; font-size: 13px; border: 1px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; font-weight: 500; }
+.nav-btn:hover { background: #f0f0f0; }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.progress-dots { display: flex; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #ddd; transition: background 0.2s; }
+.dot.done { background: #28a745; }
+.dot.active { background: #185FA5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📊 Inflation im Alltag</h1>
+  <p class="sub">Interaktive Unterrichtsstunde — Preisentwicklung von Alltagsprodukten</p>
+
+  <!-- MODE SWITCHER -->
+  <div class="mode-bar">
+    <button class="mode-btn on" onclick="setMode('explore')" id="m-explore">🔍 Erkunden</button>
+    <button class="mode-btn" onclick="setMode('rate')" id="m-rate">🎯 Raten</button>
+  </div>
+
+  <!-- ========== EXPLORE MODE ========== -->
+  <div id="explore-view">
+    <div class="btn-row">
+      <button class="pbtn on" onclick="sel('golf')" id="bg">🚗 VW Golf</button>
+      <button class="pbtn" onclick="sel('iphone')" id="bi">📱 iPhone</button>
+      <button class="pbtn" onclick="sel('bigmac')" id="bb">🍔 Big Mac</button>
+      <button class="pbtn" onclick="sel('sneaker')" id="bs">👟 Nike Air Max</button>
+      <button class="pbtn" onclick="sel('doener')" id="bd">🥙 Döner Kebap</button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on" onclick="stab('chart')" id="tc">📈 Diagramm</div>
+      <div class="tab" onclick="stab('rechner')" id="tr">🧮 Kaufkraft-Rechner</div>
+      <div class="tab" onclick="stab('quiz')" id="tq">🎯 Quiz</div>
+    </div>
+
+    <div id="vc">
+      <div class="cards" id="kards"></div>
+      <div class="chart-box"><canvas id="cc"></canvas></div>
+      <div class="story" id="sb"></div>
+    </div>
+
+    <div id="vr" style="display:none">
+      <div class="calc-box">
+        <div class="calc-title">🧮 Was würde ein Kauf früher heute kosten?</div>
+        <div>
+          <label style="font-size:13px;color:#555;">Produkt wählen:</label>
+          <select id="rp" onchange="ucalc()">
+            <option value="golf">VW Golf</option>
+            <option value="iphone">iPhone (Topmodell)</option>
+            <option value="bigmac">Big Mac</option>
+            <option value="sneaker">Nike Air Max</option>
+            <option value="doener">Döner Kebap</option>
+          </select>
+        </div>
+        <div class="slider-label">Jahr / Datenpunkt: <strong id="ryv">—</strong></div>
+        <input type="range" id="ry" min="0" max="8" value="0" step="1" style="width:100%;max-width:420px;" oninput="ucalc()">
+        <div class="calc-cards">
+          <div class="card"><div class="clabel">Preis damals</div><div class="cval" id="rpb" style="font-size:17px;">—</div><div class="csub" id="rys">—</div></div>
+          <div class="card"><div class="clabel">Preis heute (2026)</div><div class="cval" id="rpn" style="font-size:17px;color:#185FA5;">—</div><div class="csub" id="ria" style="color:#3B6D11;font-weight:600;">—</div></div>
+        </div>
+        <div class="result-box" id="rct">—</div>
+      </div>
+    </div>
+
+    <div id="vq" style="display:none">
+      <div id="qc"></div>
+      <button onclick="nxt()" id="nb">Nächste Frage →</button>
+      <div id="qs">
+        <div class="score-val" id="qst"></div>
+        <button id="rq-btn" onclick="rqz()">🔄 Nochmal versuchen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== RATE MODE ========== -->
+  <div id="rate-view" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:600;color:#555;">Produkt <span id="r-cur-num">1</span> von <span id="r-total">5</span></div>
+      <div class="progress-dots" id="r-dots"></div>
+    </div>
+
+    <div class="chart-box"><canvas id="rc-canvas"></canvas></div>
+
+    <!-- Reveal button -->
+    <button class="reveal-btn" id="r-show-guesses-btn" onclick="showReveal()">👁 Enthüllen</button>
+
+    <!-- Revealed product name -->
+    <div id="r-reveal-name" style="display:none; text-align:center; padding:20px 0 8px;">
+      <span id="r-reveal-emoji" style="font-size:42px;display:block;margin-bottom:8px;"></span>
+      <span id="r-reveal-label" style="font-size:26px;font-weight:700;color:#111;"></span>
+    </div>
+
+    <div id="r-story" style="display:none" class="story"></div>
+    <div id="r-stats" style="display:none" class="cards" style="margin-top:12px;"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="rateNav(-1)" id="r-prev">← Zurück</button>
+      <button class="nav-btn" onclick="rateNav(1)" id="r-next">Nächstes Produkt →</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+var P = {
+  golf: {
+    name: 'VW Golf (Basismodell)', emoji: '🚗', col: '#378ADD', bg: 'rgba(55,138,221,0.1)',
+    data: [
+      {y:1974,p:3835,l:'Golf I (7.500 DM)'},{y:1983,p:6900,l:'Golf II (13.490 DM)'},{y:1991,p:11200,l:'Golf III (21.900 DM)'},{y:1998,p:13750,l:'Golf IV (26.900 DM)'},{y:2004,p:15915,l:'Golf V'},{y:2009,p:16975,l:'Golf VI'},{y:2013,p:18225,l:'Golf VII'},{y:2020,p:21590,l:'Golf VIII'},{y:2024,p:29395,l:'Golf VIII Facelift'},{y:2026,p:31500,l:'Golf VIII (2026)'}
+    ],
+    story: '1974 kostete der erste VW Golf 7.500 DM – das entspricht heute ca. 3.835 €. 2026 zahlt man für das Basismodell bereits über 31.500 €. Das ist eine nominale Steigerung von über 720%! Aber Achtung: Der heutige Golf hat Klimaanlage, Navigationssystem, Assistenzsysteme – Ausstattung, die 1974 noch gar nicht existierte. Inflationsbereinigt ist der Golf real etwa 2,5× teurer geworden.'
+  },
+  iphone: {
+    name: 'iPhone (Topmodell)', emoji: '📱', col: '#4a9020', bg: 'rgba(74,144,32,0.1)',
+    data: [
+      {y:2007,p:399,l:'iPhone 1. Gen'},{y:2009,p:499,l:'iPhone 3GS'},{y:2011,p:699,l:'iPhone 4S'},{y:2014,p:849,l:'iPhone 6 Plus'},{y:2017,p:1149,l:'iPhone X'},{y:2019,p:1259,l:'iPhone 11 Pro'},{y:2021,p:1329,l:'iPhone 13 Pro'},{y:2022,p:1829,l:'iPhone 14 Pro Max'},{y:2024,p:1949,l:'iPhone 16 Pro Max'},{y:2026,p:2049,l:'iPhone 17 Pro Max'}
+    ],
+    story: 'Das erste iPhone kostete 2007 nur 399 €. 2026 zahlt man für das Topmodell über 2.000 €. Das ist eine Steigerung von über 400%! Die allgemeine Inflation lag im gleichen Zeitraum nur bei rund 50%. Apple hat durch Premium-Positionierung und neue Technologien die Preise weit über die normale Teuerungsrate hinaus erhöht.'
+  },
+  bigmac: {
+    name: 'Big Mac (McDonald\'s)', emoji: '🍔', col: '#BA7517', bg: 'rgba(186,117,23,0.1)',
+    data: [
+      {y:1991,p:2.30,l:'4,50 DM'},{y:1995,p:2.50,l:'4,90 DM'},{y:2001,p:2.61,l:'Euro-Einführung'},{y:2006,p:2.91,l:''},{y:2010,p:2.99,l:''},{y:2015,p:3.63,l:''},{y:2020,p:4.12,l:''},{y:2022,p:4.79,l:''},{y:2024,p:5.39,l:''},{y:2026,p:5.79,l:''}
+    ],
+    story: 'Der Big Mac ist weltberühmt als "Inflationsbarometer" (Big-Mac-Index). 1991 kostete er 2,30 €. Bis 2020 stieg der Preis moderat auf 4,12 €. Dann der Schub: 2020–2026 stieg der Preis um über 40% in nur 6 Jahren. Gründe: Energiepreise, gestiegener Mindestlohn, Corona und Ukraine-Krieg. 2026 kostet ein Big Mac ca. 5,79 €.'
+  },
+  sneaker: {
+    name: 'Nike Air Max (Standardmodell)', emoji: '👟', col: '#c44822', bg: 'rgba(196,72,34,0.1)',
+    data: [
+      {y:1990,p:120,l:'Air Max 90 – Erstmodell'},{y:1995,p:130,l:'Air Max 95'},{y:2000,p:115,l:'Air Max 2000'},{y:2005,p:100,l:'Air Max'},{y:2010,p:115,l:'Air Max'},{y:2015,p:130,l:'Air Max 90 Retro'},{y:2019,p:150,l:'Air Max 270'},{y:2022,p:160,l:'Air Max'},{y:2024,p:175,l:'Air Max Dn'},{y:2026,p:185,l:'Air Max 2026'}
+    ],
+    story: 'Nike Air Max: Zwischen 1990 und 2010 stiegen die Preise kaum – real wurden Sneaker sogar günstiger! Das zeigt: Nicht alle Preise steigen gleich schnell. Seit 2015 zieht es jedoch an: von 130 € auf ~185 € in 2026. Limitierte Editionen und Premium-Segmente treiben den Markt nach oben.'
+  },
+  doener: {
+    name: 'Döner Kebap', emoji: '🥙', col: '#8B4513', bg: 'rgba(139,69,19,0.1)',
+    data: [
+      {y:1990,p:1.50,l:'ca. 3 DM – Fastfood-Boom'},{y:1995,p:1.75,l:'ca. 3,40 DM'},{y:2002,p:2.50,l:'Euro-Einführung'},{y:2009,p:3.00,l:'Stabiler Standardpreis'},{y:2015,p:4.00,l:'Erste Preissteigerungen'},{y:2019,p:4.50,l:'Vor Corona'},{y:2021,p:5.00,l:'Energiekosten steigen'},{y:2022,p:6.00,l:'Dönerflation'},{y:2024,p:7.50,l:'Neue Normalität'},{y:2026,p:8.50,l:'Weiter steigend'}
+    ],
+    story: 'Der Döner Kebap ist Deutschlands beliebtestes Fastfood – und der inoffizielle Inflationsindikator der Nation! Von ~1,50 € (1990) auf ~8,50 € (2026): eine Steigerung von über 460%! Besonders dramatisch: 2020–2026 verdoppelte sich der Preis fast. Politiker diskutierten ernsthaft eine "Dönerpreisbremse". Der Döner zeigt die Inflation für jeden spürbar im Alltag.'
+  }
+};
+
+var ORDER = ['golf','iphone','bigmac','sneaker','doener'];
+var cur = 'golf', mych = null, rChart = null;
+var rIdx = 0, rGuessed = false, rCorrect = {};
+
+// ==================== HELPERS ====================
+function fp(v, id) {
+  if (id === 'bigmac' || id === 'doener' || v < 20) return v.toFixed(2) + ' €';
+  if (v >= 1000) return v.toLocaleString('de-DE') + ' €';
+  return Math.round(v) + ' €';
+}
+
+// ==================== MODE ====================
+function setMode(m) {
+  document.getElementById('explore-view').style.display = m === 'explore' ? 'block' : 'none';
+  document.getElementById('rate-view').style.display = m === 'rate' ? 'block' : 'none';
+  document.getElementById('m-explore').classList.toggle('on', m === 'explore');
+  document.getElementById('m-rate').classList.toggle('on', m === 'rate');
+  if (m === 'rate') initRate();
+  if (m === 'explore') { rc(); rk(); rs(); }
+}
+
+// ==================== EXPLORE ====================
+function sel(id) {
+  cur = id;
+  ['golf','iphone','bigmac','sneaker','doener'].forEach(function(x) {
+    var b = document.getElementById('b' + x[0]);
+    if (b) b.classList.remove('on');
+  });
+  document.getElementById('b' + id[0]).classList.add('on');
+  if (document.getElementById('vc').style.display !== 'none') { rc(); rk(); rs(); }
+}
+
+function stab(t) {
+  ['vc','vr','vq'].forEach(function(x) { document.getElementById(x).style.display = 'none'; });
+  ['tc','tr','tq'].forEach(function(x) { document.getElementById(x).classList.remove('on'); });
+  var vmap = {chart:'vc', rechner:'vr', quiz:'vq'};
+  var tmap = {chart:'tc', rechner:'tr', quiz:'tq'};
+  document.getElementById(vmap[t]).style.display = 'block';
+  document.getElementById(tmap[t]).classList.add('on');
+  if (t === 'chart') { rc(); rk(); rs(); }
+  if (t === 'rechner') ucalc();
+  if (t === 'quiz') rqz();
+}
+
+function rk() {
+  var d = P[cur], f = d.data[0], l = d.data[d.data.length-1];
+  var pct = Math.round(((l.p - f.p) / f.p) * 100);
+  document.getElementById('kards').innerHTML =
+    '<div class="card"><div class="clabel">Startpreis ('+f.y+')</div><div class="cval" style="font-size:16px;">'+fp(f.p,cur)+'</div><div class="csub">'+f.l+'</div></div>' +
+    '<div class="card"><div class="clabel">Preis heute ('+l.y+')</div><div class="cval" style="font-size:16px;color:#185FA5;">'+fp(l.p,cur)+'</div><div class="csub">'+l.l+'</div></div>' +
+    '<div class="card"><div class="clabel">Gesamtsteigerung</div><div class="cval" style="color:#3a7010;">+'+pct+'%</div><div class="csub">in '+(l.y-f.y)+' Jahren</div></div>';
+}
+
+function rs() {
+  var d = P[cur];
+  document.getElementById('sb').innerHTML = '<div class="stitle">'+d.emoji+' Hintergrundinformation: '+d.name+'</div><div class="stxt">'+d.story+'</div>';
+}
+
+function rc() {
+  var d = P[cur];
+  if (mych) { mych.destroy(); }
+  var ctx = document.getElementById('cc').getContext('2d');
+  mych = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: d.data.map(function(x) { return x.y.toString(); }),
+      datasets: [{ label: d.name, data: d.data.map(function(x) { return x.p; }), borderColor: d.col, backgroundColor: d.bg, borderWidth: 2.5, pointRadius: 6, pointHoverRadius: 8, fill: true, tension: 0.3 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return ' ' + fp(c.parsed.y, cur); } } } },
+      scales: {
+        x: { ticks: { autoSkip: false, maxRotation: 45, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        y: { ticks: { font: { size: 11 }, callback: function(v) { return fp(v, cur); } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+      }
+    }
+  });
+}
+
+// ==================== KAUFKRAFT ====================
+function ucalc() {
+  var pid = document.getElementById('rp').value;
+  var d = P[pid];
+  var sl = document.getElementById('ry');
+  sl.max = d.data.length - 1;
+  var idx = Math.min(parseInt(sl.value), d.data.length - 1);
+  var dp = d.data[idx], lp = d.data[d.data.length-1];
+  var pct = Math.round(((lp.p - dp.p) / dp.p) * 100);
+  document.getElementById('ryv').textContent = dp.y;
+  document.getElementById('rpb').textContent = fp(dp.p, pid);
+  document.getElementById('rys').textContent = dp.y + (dp.l ? ' – ' + dp.l : '');
+  document.getElementById('rpn').textContent = fp(lp.p, pid);
+  document.getElementById('ria').textContent = (pct >= 0 ? '+' : '') + pct + '% Veränderung';
+  var approx = Math.round(Math.abs(pct) * 0.5);
+  var comp = pct > approx * 1.5 ? 'deutlich stärker als' : pct > approx ? 'etwas stärker als' : 'ähnlich wie';
+  document.getElementById('rct').innerHTML = '<strong>Kauf '+dp.y+':</strong> '+fp(dp.p,pid)+' → <strong>Preis '+lp.y+':</strong> '+fp(lp.p,pid)+'<br><br>Das ist +'+Math.abs(pct)+'% in '+(lp.y-dp.y)+' Jahren. Die allgemeine Inflation lag im selben Zeitraum bei ca. '+approx+'–'+(approx+10)+'%. Dieses Produkt stieg also <strong>'+comp+' die allgemeine Teuerungsrate</strong>.';
+}
+
+// ==================== QUIZ ====================
+var qq = [
+  {q:'Was bedeutet "Inflation"?', o:['Preise fallen','Allgemeiner Preisanstieg','Löhne steigen','Mehr Produktauswahl'], c:1, fb:'✅ Inflation = allgemeiner Anstieg des Preisniveaus. Man bekommt für denselben Geldbetrag weniger als zuvor.'},
+  {q:'Der VW Golf kostete 1974 ca. 7.500 DM. Was entspricht das grob in Euro?', o:['ca. 1.000 €','ca. 3.800 €','ca. 7.500 €','ca. 15.000 €'], c:1, fb:'✅ 7.500 DM ÷ 1,95583 ≈ 3.835 €. Heute kostet der Golf 29.000 € – eine nominale Versiebenfachung!'},
+  {q:'Das iPhone-Topmodell stieg von 399 € (2007) auf ~1.950 € (2024). Wie viel Prozent Steigerung?', o:['ca. 50%','ca. 100%','ca. 390%','ca. 1000%'], c:2, fb:'✅ (1950−399)/399×100 ≈ 389%. Fast 400%! Die allgemeine Inflation lag nur bei ca. 40%.'},
+  {q:'Wie nennt man den bekannten Inflationsindex auf Basis von McDonald\'s?', o:['Cheeseburger-Barometer','Big-Mac-Index','Fast-Food-Inflator','Hamburger-Parität'], c:1, fb:'✅ Der "Big-Mac-Index" wurde 1986 vom "Economist" erfunden – um Kaufkraft weltweit zu vergleichen.'},
+  {q:'Was versteht man unter "Kaufkraftverlust"?', o:['Man verdient weniger','Mit gleichem Geld kauft man weniger','Preise sinken','Steuern steigen'], c:1, fb:'✅ Wenn Preise schneller steigen als Löhne, kann man sich mit demselben Gehalt weniger leisten.'},
+  {q:'Der Dönerpreis stieg 2020–2024 besonders stark. Was ist KEIN Grund dafür?', o:['Gestiegene Energiepreise','Erhöhter Mindestlohn','Rückgang der Rinderbestände','Sinkende Nachfrage nach Döner'], c:3, fb:'✅ Die Nachfrage nach Döner ist nicht gesunken – im Gegenteil! Teuer wurden Energie, Fleisch und Personal.'},
+  {q:'Welches Produkt hatte laut Übersicht die SCHWÄCHSTE Preissteigerung seit 1990?', o:['VW Golf','Big Mac','Nike Air Max','Döner Kebap'], c:2, fb:'✅ Nike Air Max: ~120€ (1990) → ~175€ (2024) = +46%. Golf +665%, Döner +400%, Big Mac +134%. Sneaker-Basismodelle blieben vergleichsweise günstig.'}
+];
+var qi = 0, sc = 0, an = false;
+
+function rqz() { qi = 0; sc = 0; an = false; document.getElementById('qs').style.display = 'none'; document.getElementById('nb').style.display = 'none'; renderQ(); }
+function renderQ() {
+  if (qi >= qq.length) {
+    document.getElementById('qc').innerHTML = '';
+    document.getElementById('nb').style.display = 'none';
+    document.getElementById('qs').style.display = 'block';
+    var e = sc >= 6 ? '🏆' : sc >= 5 ? '🎉' : sc >= 4 ? '👍' : '📚';
+    document.getElementById('qst').textContent = e + ' ' + sc + ' von ' + qq.length + ' richtig — ' + (sc >= 6 ? 'Perfekt!' : sc >= 4 ? 'Gut gemacht!' : 'Noch üben!');
+    return;
+  }
+  var q = qq[qi]; an = false;
+  document.getElementById('nb').style.display = 'none';
+  document.getElementById('qc').innerHTML = '<div class="qbox"><div class="qprogress">Frage ' + (qi+1) + ' von ' + qq.length + '</div><div class="qtitle">' + q.q + '</div><div class="qopts">' + q.o.map(function(x,i) { return '<button class="qbtn" id="qb'+i+'" onclick="aq('+i+')">'+x+'</button>'; }).join('') + '</div><div class="qfb" id="qfb">' + q.fb + '</div></div>';
+}
+function aq(i) {
+  if (an) return; an = true;
+  var q = qq[qi];
+  for (var j = 0; j < q.o.length; j++) {
+    var b = document.getElementById('qb'+j);
+    if (j === q.c) b.classList.add('ok');
+    else if (j === i && i !== q.c) b.classList.add('no');
+  }
+  if (i === q.c) sc++;
+  document.getElementById('qfb').style.display = 'block';
+  document.getElementById('nb').style.display = 'inline-block';
+}
+function nxt() { qi++; renderQ(); }
+
+// ==================== RATE MODE ====================
+function initRate() {
+  rIdx = 0; rGuessed = false; rCorrect = {};
+  renderRateDots();
+  renderRateProduct();
+}
+
+function renderRateDots() {
+  var html = '';
+  for (var i = 0; i < ORDER.length; i++) {
+    var cls = 'dot';
+    if (rCorrect[ORDER[i]] !== undefined) cls += ' done';
+    else if (i === rIdx) cls += ' active';
+    html += '<div class="'+cls+'"></div>';
+  }
+  document.getElementById('r-dots').innerHTML = html;
+  document.getElementById('r-cur-num').textContent = rIdx + 1;
+  document.getElementById('r-total').textContent = ORDER.length;
+}
+
+function renderRateProduct() {
+  rGuessed = false;
+  var id = ORDER[rIdx];
+  var d = P[id];
+
+  // Reset UI
+  document.getElementById('r-reveal-name').style.display = 'none';
+  document.getElementById('r-story').style.display = 'none';
+  document.getElementById('r-stats').style.display = 'none';
+  document.getElementById('r-show-guesses-btn').style.display = 'block';
+  document.getElementById('r-show-guesses-btn').textContent = '👁 Enthüllen';
+  document.getElementById('r-show-guesses-btn').classList.remove('done');
+
+  // Draw chart — MASKED (neutral color, y-axis visible)
+  if (rChart) { rChart.destroy(); }
+  var ctx = document.getElementById('rc-canvas').getContext('2d');
+  rChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: d.data.map(function(x) { return x.y.toString(); }),
+      datasets: [{
+        label: '???',
+        data: d.data.map(function(x) { return x.p; }),
+        borderColor: '#888',
+        backgroundColor: 'rgba(136,136,136,0.08)',
+        borderWidth: 2.5, pointRadius: 6, fill: true, tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: function() { return ' ???'; } } }
+      },
+      scales: {
+        x: { ticks: { autoSkip: false, maxRotation: 45, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        y: { ticks: { font: { size: 11 }, callback: function(v) { return fp(v, id); } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+      }
+    }
+  });
+
+  document.getElementById('r-prev').disabled = rIdx === 0;
+  document.getElementById('r-next').textContent = rIdx === ORDER.length - 1 ? '✅ Fertig!' : 'Nächstes Produkt →';
+}
+
+function showReveal() {
+  var id = ORDER[rIdx];
+  var d = P[id];
+
+  // Hide button
+  document.getElementById('r-show-guesses-btn').style.display = 'none';
+
+  // Show just the name
+  document.getElementById('r-reveal-emoji').textContent = d.emoji;
+  document.getElementById('r-reveal-label').textContent = d.name;
+  document.getElementById('r-reveal-name').style.display = 'block';
+
+  // Colour the chart
+  revealChart(id);
+
+  // Show story + stats
+  var f = d.data[0], l = d.data[d.data.length-1];
+  var pct = Math.round(((l.p - f.p) / f.p) * 100);
+
+  var storyEl = document.getElementById('r-story');
+  storyEl.innerHTML = '<div class="stitle">'+d.emoji+' Hintergrund</div><div class="stxt">'+d.story+'</div>';
+  storyEl.style.display = 'block';
+
+  var statsEl = document.getElementById('r-stats');
+  statsEl.innerHTML =
+    '<div class="card"><div class="clabel">Startpreis ('+f.y+')</div><div class="cval" style="font-size:16px;">'+fp(f.p,id)+'</div><div class="csub">'+f.l+'</div></div>' +
+    '<div class="card"><div class="clabel">Preis '+l.y+'</div><div class="cval" style="font-size:16px;color:#185FA5;">'+fp(l.p,id)+'</div><div class="csub">'+l.l+'</div></div>' +
+    '<div class="card"><div class="clabel">Steigerung</div><div class="cval" style="color:#3a7010;">+'+pct+'%</div><div class="csub">in '+(l.y-f.y)+' Jahren</div></div>';
+  statsEl.style.display = 'grid';
+
+  rCorrect[id] = true;
+  renderRateDots();
+}
+
+function revealChart(id) {
+  var d = P[id];
+  if (rChart) { rChart.destroy(); }
+  var ctx = document.getElementById('rc-canvas').getContext('2d');
+  rChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: d.data.map(function(x) { return x.y.toString(); }),
+      datasets: [{ label: d.name, data: d.data.map(function(x) { return x.p; }), borderColor: d.col, backgroundColor: d.bg, borderWidth: 2.5, pointRadius: 6, fill: true, tension: 0.3 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return ' ' + fp(c.parsed.y, id); } } } },
+      scales: {
+        x: { ticks: { autoSkip: false, maxRotation: 45, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        y: { ticks: { font: { size: 11 }, callback: function(v) { return fp(v, id); } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+      }
+    }
+  });
+}
+
+function rateNav(dir) {
+  var newIdx = rIdx + dir;
+  if (newIdx < 0 || newIdx > ORDER.length - 1) return;
+  rIdx = newIdx;
+  renderRateDots();
+  renderRateProduct();
+}
+
+// ==================== INIT ====================
+document.getElementById('rp').addEventListener('change', function() { document.getElementById('ry').value = 0; ucalc(); });
+
+rc(); rk(); rs(); ucalc();
+</script>
+</body>
+</html>
